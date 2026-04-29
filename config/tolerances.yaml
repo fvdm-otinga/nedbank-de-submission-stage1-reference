@@ -1,0 +1,11 @@
+# Reference submission — tolerances configuration.
+#
+# This file is a placeholder kept for parity with Stage 2 / Stage 3
+# reference submissions. The Stage 1 pipeline does not consume this
+# file — it is informational only. The canonical answer-key
+# tolerances are enforced by the harness, not by the participant.
+tolerances:
+  q1_count_pct: 2.0
+  q1_amount_pct: 2.0
+  q2_exact: true
+  q3_count_pct: 5.0

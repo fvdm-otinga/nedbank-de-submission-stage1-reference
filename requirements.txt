@@ -1,0 +1,4 @@
+pandas==2.1.4
+pyyaml==6.0.1
+deltalake==0.15.3
+duckdb==0.10.0
