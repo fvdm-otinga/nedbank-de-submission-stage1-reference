@@ -189,6 +189,22 @@ def _build_fact_transactions(
     out["transaction_sk"] = out["transaction_sk"].astype("int64")
     out["account_sk"] = pd.to_numeric(out["account_sk"], errors="coerce").astype("Int64")
     out["customer_sk"] = pd.to_numeric(out["customer_sk"], errors="coerce").astype("Int64")
+    # deltalake>=0.21 rejects all-null columns as "Invalid data type Null".
+    # Coerce any object/null-typed columns to nullable string so the Delta
+    # schema is well-formed even when an upstream field is absent.
+    string_cols = [
+        "transaction_id",
+        "transaction_type",
+        "merchant_category",
+        "merchant_subcategory",
+        "currency",
+        "channel",
+        "province",
+        "dq_flag",
+    ]
+    for col in string_cols:
+        if col in out.columns:
+            out[col] = out[col].astype("string")
     return out
 
 

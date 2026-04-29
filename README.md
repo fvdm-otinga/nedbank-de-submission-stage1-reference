@@ -39,10 +39,28 @@ The container runs under `--network=none --read-only` with
 `/data/output` as the only writable bind. No network calls are
 performed.
 
+## Base image dependency
+
+This Dockerfile starts from the private base image
+**`nedbank-de-challenge/base:1.0`**. The scoring service builds and runs
+participant containers with `--network=none`, so all Python and JVM
+dependencies (pandas, duckdb, deltalake, pyarrow, pyspark, delta-spark
++ pre-resolved Maven jars) must already be present in the base image.
+The orchestrator builds the base image automatically before any
+submission is dispatched (see
+`02-platform/scoring-service/scripts/e2e/build_base_image.sh`).
+
+For local development you can build the base image manually:
+
+```bash
+bash 02-platform/scoring-service/scripts/e2e/build_base_image.sh
+```
+
 ## Build and run locally
 
 ```bash
 # Build (target: under 90 seconds on a warm cache)
+# Requires nedbank-de-challenge/base:1.0 to already be present.
 docker build -t nedbank-stage1-reference .
 
 # Run (mount the public Stage 1 dataset)

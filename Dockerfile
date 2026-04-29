@@ -6,27 +6,29 @@
 #   /data/config  ro  — participant config files
 #   /data/stream  ro  — Stage 3 streaming batches (unused for Stage 1)
 #
-# Container runs under: --network=none --read-only
-FROM python:3.11-slim-bookworm
+# Container is BUILT under --network=none and RUN under
+# --network=none --read-only by the orchestrator. All Python deps
+# (pandas, duckdb, deltalake, pyarrow, pyyaml) are pre-installed in the
+# private base image nedbank-de-challenge/base:1.0 — see
+# 02-platform/scoring-service/scripts/e2e/base_image/. We MUST NOT pip
+# install or apt-get anything here; that would attempt network access
+# during build and fail.
+#
+# NDSS-024 Fix-10.
+
+FROM nedbank-de-challenge/base:1.0
+
+LABEL submission="nedbank-de-submission-stage1-reference"
+LABEL stage="1"
 
 WORKDIR /app
 
-# Install minimal runtime dependencies. deltalake (rust-based wheel) and
-# duckdb are required because the canonical scoring harness reads Gold
-# layer outputs as Delta tables via DuckDB delta_scan(). Both wheels are
-# small (~10 MB each) and install in a few seconds.
-COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
+COPY pipeline/ /app/pipeline/
+COPY config/ /app/config/
 
-# Pre-create writable subdirectories under /data/output. Because the
-# container runs --read-only, we cannot mkdir these at runtime on any
-# read-only path; /data/output is the only writable mount.
-COPY pipeline/ pipeline/
-COPY config/ config/
+ENV PYTHONPATH=/app \
+    PYTHONUNBUFFERED=1 \
+    PYTHONDONTWRITEBYTECODE=1
 
-ENV PYTHONPATH=/app
-ENV PYTHONUNBUFFERED=1
-ENV PYTHONDONTWRITEBYTECODE=1
-
-# Lesson learned from BUG-E2E-015: use module form, not file path.
+# Module form (not file path) — see lessons learned in BUG-E2E-015.
 CMD ["python", "-m", "pipeline.run_all"]
